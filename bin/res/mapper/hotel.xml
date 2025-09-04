@@ -1,0 +1,324 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="hotel">
+	
+	<!-- 파일Vo(대표사진) 받아오기 위한 resultMap 테스트 -->
+	<resultMap type="HotelVo" id="hotelVo">
+		<result property="hotelNo" column="HOTEL_NO" />
+		<result property="comNo" column="COM_NO" />
+		<result property="hotelStatus" column="HOTEL_STATUS" />
+		<result property="hotelBrNo" column="HOTEL_BR_NO" />
+		<result property="hotelPhone" column="HOTEL_PHONE" />
+		<result property="hotelZip" column="HOTEL_ZIP" />
+		<result property="hotelAddr1" column="HOTEL_ADDR1" />
+		<result property="hotelAddr2" column="HOTEL_ADDR2" />
+		<result property="hotelReg" column="HOTEL_REG" />
+		<result property="hotelName" column="HOTEL_NAME" />
+		<result property="hotelContent" column="HOTEL_CONTENT" />
+		<result property="hotelRate" column="HOTEL_RATE" />
+		<result property="hotelNotice" column="HOTEL_NOTICE" />
+		<result property="hotelReserveNotice" column="HOTEL_RESERVE_NOTICE" />
+		<result property="placeNo" column="PLACE_NO" />
+		<result property="hotelNote"  column="HOTEL_NOTE" />
+		
+		<association property="picUrl" javaType="FileVo" />
+	</resultMap>
+	
+	<resultMap id="SalesMapResult" type="map">
+		<result property="salesNo" column="SALES_NO" />
+		<result property="salesReg" column="SALES_REG" />
+		<result property="salesAmount" column="SALES_AMOUNT" />
+		<result property="salesStatus" column="SALES_STATUS" />
+		<result property="commissionRate" column="COMMISSION_RATE" />
+		<result property="fee" column="FEE" />
+		<result property="paid" column="PAID" />
+	</resultMap>
+	
+	
+	
+	<!-- 숙소계정 로그인하기 -->
+	<select id="login" parameterType="CompanyVo" resultType="CompanyVo">
+		select * from company where com_id = #{comId} and com_pw = #{comPw}  
+	</select>
+	
+	<!-- 숙소계정 정보수정시 프로필이미지 로딩을 위함 -->
+	<select id="getImgPath" parameterType="int" resultType="String">
+		SELECT
+			FILE_SAVE_NAME
+		FROM "FILE"
+		WHERE FILE_NO = #{fileNo}
+	</select>
+	
+	<!-- 숙소계정 정보수정 -->
+	<update id="updateCompany" parameterType="CompanyVo">
+		UPDATE	COMPANY
+		<set>
+			<if test="comPw!=null and comPw!=''">
+			COM_PW = #{comPw},
+   			COM_PW_CHG_DATE = SYSDATE,
+			</if>
+    		COM_PHONE = #{comPhone},
+    		COM_MAIL = #{comMail},
+    		COM_BANK = #{comBank},
+    		COM_ACC_NUM = #{comAccNum},
+    		<if test="comImgFileno!=null and comImgFileno!='' and comImgFileno!=0">
+    		COM_IMG_FILENO = #{comImgFileno},
+    		</if>
+    		<if test="comAccFileno!=null and comAccFileno!='' and comAccFileno!=0">
+    		COM_ACC_FILENO = #{comAccFileno},
+    		</if>
+		</set>
+		<where>
+		COM_NO = #{comNo}
+		AND	 COM_STATUS = 1
+		</where>
+	</update>
+	
+	<!-- 숙소등록을 위한 장소정보 받아오기 파라미터:검색키워드 -->
+	<select id="selectPlaceList" resultType="PlaceVo" parameterType="String">
+		SELECT
+			  PLACE_NO
+			, PLACE_NAME
+			, PLACE_ADDR1
+			, PLACE_ADDR2
+			, PLACE_HP
+		FROM PLACE
+		WHERE PLACE_TYPE = 4
+		AND( PLACE_ADDR1 LIKE '%'||#{keyword}||'%'
+		OR PLACE_ADDR2 LIKE '%'||#{keyword}||'%'
+		OR PLACE_NAME LIKE '%'||#{keyword}||'%')
+	</select>
+	
+	<!-- 숙소등록을 위한 번호 생성 -->
+	<select id="selectMaxHotelNo" resultType="int">
+	SELECT NVL(MAX(HOTEL_NO),0)+1
+	FROM HOTEL
+	</select>
+	
+	<!-- 숙소등록하기 -->
+	<insert id="insertHotel">
+	INSERT INTO HOTEL
+	VALUES(#{hotelNo}, #{comNo}, 1, #{hotelBrNo}, #{hotelPhone},
+	        '', #{hotelAddr1}, '', SYSDATE,
+	        #{hotelName}, #{hotelContent}, 8, #{hotelNotice},
+	        #{hotelReserveNotice}, #{placeNo}, '')
+	</insert>
+	<!-- 숙소등록하면서 숙소사진 등록하기 -->
+	<insert id="insertHotelImg" parameterType="hashMap">
+        INSERT INTO HOTEL_FILE
+        VALUES (#{fileNo},#{hotelNo})
+	</insert>
+	<!-- 숙소등록하면서 사업자등록증 등록하기 -->
+	<insert id="insertBsFile" parameterType="hashMap">
+        INSERT INTO HOTEL_BR_FILE
+        VALUES (#{fileNo},#{hotelNo})
+	</insert>
+	
+	<!-- 관리자 계정 로그인 -->
+	<select id="adminLogin" parameterType="CompanyVo" resultType="CompanyVo">
+		select * from COMPANY where com_id = #{comId} and com_pw = #{comPw}
+	</select>
+	
+	<!-- 객실등록을 위한 숙소정보 불러오기 -->
+	<select id="selectMyHotel" resultType="HotelVo" parameterType="int">
+		SELECT *
+		FROM    HOTEL
+		WHERE COM_NO = #{comNo}
+		AND HOTEL_STATUS = 1
+	</select>
+	
+	<!-- 객실등록을 위한 객실번호 생성 파라미터(호텔번호) 삭제-->
+	<select id="selectMaxRoomNo" resultType="int" parameterType="int">
+		SELECT NVL(MAX(ROOM_NO),0)+1
+		FROM ROOM
+	</select>
+	
+	<!-- 객실 등록 -->
+	<insert id="insertRoom" parameterType="RoomVo">
+		INSERT INTO ROOM
+		VALUES(#{roomNo}, #{roomName}, #{roomStandard}, #{roomMaxnum}, #{roomPrice},
+        	#{roomBed}, #{hotelNo}, 1, #{roomOvercharge})
+	</insert>
+
+	<!-- 객실사진 등록 -->
+	<insert id="insertRoomImg" parameterType="hashMap">
+		INSERT INTO ROOM_FILE
+		VALUES(#{fileNo},#{roomNo})
+	</insert>
+	
+	<!-- 문의작성을 위한 문의유형 불러오기 -->
+	<select id="selectCategory" resultType="CategoryVo">
+		SELECT CAT_NO, CAT_NAME
+		FROM COMMON_CAT
+		WHERE CAT_TYPE ='INQUIRY'
+	</select>
+	
+	<!-- 문의작성을 위한 문의번호 생성 -->
+	<select id="selectMaxInqNo" resultType="int">
+		SELECT NVL(MAX(INQUIRY_NO),0)+1
+		FROM INQUIRY
+	</select>
+	
+	<!-- 문의 등록 -->
+	<insert id="insertInquiry" parameterType="InquiryVo">
+		INSERT INTO INQUIRY (INQUIRY_NO, Q_DATE, Q_TITLE, 
+                    		Q_CONTENT, USER_TYPE, Q_USER, CAT_NO)
+		VALUES(#{inquiryNo}, SYSDATE, #{qTitle}, #{qContent},
+        		'HOTEL', #{qUser}, #{catNo})
+	</insert>
+	
+	<!-- 숙소 대표사진을 불러오기(FileVo) 파라미터 숙소번호 -->
+	<select id="selectHotelIMG" resultType="FileVo" parameterType="HotelVo">
+	SELECT *
+	FROM "FILE"
+	WHERE FILE_NO = (SELECT MIN(FILE_NO)
+    	            FROM HOTEL_FILE
+        	        WHERE HOTEL_NO = #{hotelNo})
+	</select>
+	
+	<!-- 숙소 삭제 신청 -->
+	<update id="deleteHotel" parameterType="HotelVo">
+		UPDATE HOTEL
+		SET    HOTEL_STATUS = 3
+    		,  HOTEL_NOTE = #{hotelNote}
+		WHERE  HOTEL_NO = #{hotelNo}
+	</update>
+	
+	<!-- 숙소 관리에서 숙소 상세보기 및 정보 수정용 -->
+	<select id="selectHotelDetail" resultType="HotelVo" parameterType="HotelVo">
+		SELECT *
+		FROM HOTEL
+		WHERE HOTEL_NO = #{hotelNo}
+	</select>
+	
+	<!-- 숙소 상세, 수정에서 숙소에 등록된 이미지들을 불러오기 위함 -->
+	<select id="selectHotelImgs" resultType="FileVo" parameterType="HotelVo">
+		SELECT F.FILE_NO, F.FILE_ORG_NAME, F.FILE_SAVE_NAME
+		    , F.FILE_EXT, F.FILE_SIZE, F.FILE_REG_DATE
+		FROM "FILE" F, HOTEL_FILE H
+		WHERE F.FILE_NO = H.FILE_NO
+		AND H.HOTEL_NO = #{hotelNo}
+	</select>
+	
+	<!-- 숙소 이미지 변경을 위해서 기존 이미지 테이블에서 삭제-->
+	<delete id="deleteHotelImgs" parameterType="HotelVo">
+		DELETE FROM HOTEL_FILE
+		WHERE HOTEL_NO = #{hotelNo}
+	</delete>
+	
+	<!-- 숙소 사업자등록증 변경을 위해 기존 테이블에서 삭제 -->
+	<delete id="deleteHotelBRFile" parameterType="HotelVo">
+		DELETE FROM HOTEL_BR_FILE
+		WHERE HOTEL_NO = #{hotelNo}
+	</delete>
+	
+	<!-- 숙소 정보 수정하기 -->
+	<update id="updateHotel" parameterType="HotelVo">
+		UPDATE HOTEL
+		SET HOTEL_CONTENT = #{hotelContent},
+			HOTEL_NOTICE = #{hotelNotice},
+			HOTEL_RESERVE_NOTICE = #{hotelReserveNotice}
+		WHERE HOTEL_NO = #{hotelNo}
+	</update>
+	
+	<!-- 객실 관리를 위한 정보 받아오기 -->
+	<select id="selectRooms" resultType="RoomVo" parameterType="hashMap">
+		SELECT *
+		FROM ROOM
+		WHERE HOTEL_NO = #{hotelNo}
+		AND ROOM_STATUS = 1
+		ORDER BY #{sortValue} DESC
+	</select>
+	
+	<!-- 객실상세정보 받아오기 -->
+	<select id="selectRoomDetail" resultType="RoomVo" parameterType="RoomVo">
+		SELECT *
+		FROM ROOM
+		WHERE ROOM_NO = #{roomNo}
+		AND ROOM_STATUS = 1
+	</select>
+	
+	<!-- 객실상세 사진정보들 받아오기 -->
+	<select id="selectRoomImgs" resultType="FileVo" parameterType="RoomVo">
+		SELECT *
+		FROM "FILE" F
+        INNER JOIN ROOM_FILE R ON(F.FILE_NO = R.FILE_NO
+                                  AND R.ROOM_NO = #{roomNo})
+	</select>
+	
+	<!-- 객실정보수정 사진파일 수정시 기존 정보 삭제 -->
+	<delete id="deleteRoomImgs" parameterType="RoomVo">
+		DELETE FROM ROOM_FILE
+		WHERE ROOM_NO = #{roomNo}
+	</delete>
+	
+	<!-- 객실정보 수정하기 -->
+	<update id="updateRoom" parameterType="RoomVo">
+		UPDATE ROOM
+		SET ROOM_NAME = #{roomName},
+			ROOM_STANDARD = #{roomStandard},
+			ROOM_MAXNUM = #{roomMaxnum},
+			ROOM_PRICE = #{roomPrice},
+			ROOM_BED = #{roomBed},
+			ROOM_OVERCHARGE = #{roomOvercharge}
+		WHERE ROOM_NO = #{roomNo}
+	</update>
+	
+	<!-- 객실 삭제하기 -->
+	<update id="deleteRoom" parameterType="RoomVo">
+		UPDATE ROOM
+		SET ROOM_STATUS = 0
+		WHERE ROOM_NO = #{roomNo}
+	</update>
+	
+	<!-- 객실정보(RoomVo -> HOTEL_NO)로 호텔정보 가져오기 -->
+	<select id="selectHotelByRoomNo" resultType="HotelVo" parameterType="RoomVo">
+		SELECT  *
+		FROM HOTEL 
+		WHERE HOTEL_NO = (SELECT HOTEL_NO
+		                  FROM ROOM
+		                  WHERE ROOM_NO = #{roomNo})
+	</select>
+	
+	<select id="getRate" resultType="ChargeVo">
+		SELECT *
+		FROM CHARGE
+		ORDER BY CHARGE_NO DESC
+		FETCH FIRST 1 ROWS ONLY
+	</select>
+	
+	<select id="selectSalesListByComNo" resultMap="SalesMapResult" parameterType="int">
+	  SELECT 
+	    S.SALES_NO,
+	    S.SALES_REG,
+	    S.SALES_AMOUNT,
+	    S.SALES_STATUS,
+	    C.CHARGE_RATE AS COMMISSION_RATE,
+	    (S.SALES_AMOUNT * C.CHARGE_RATE / 100) AS FEE,
+	    (S.SALES_AMOUNT * (1 - C.CHARGE_RATE / 100)) AS PAID
+	  FROM SALES S
+	  JOIN CHARGE C ON S.CHARGE_NO = C.CHARGE_NO
+	  WHERE S.COM_NO = #{comNo}
+	  ORDER BY S.SALES_REG DESC
+	</select>
+	
+	<insert id="insertSales" parameterType="SalesVo">
+		INSERT INTO SALES (SALES_NO, SALES_STATUS, SALES_REG, CHARGE_NO, COM_NO, SALES_AMOUNT)
+		VALUES (
+		        (SELECT NVL(MAX(SALES_NO),0)+1 FROM SALES),
+		        2,
+		        SYSDATE,
+		        (SELECT MAX(CHARGE_NO)FROM CHARGE),
+		        #{comNo},
+		        #{salesAmount}
+		        )
+	</insert>
+	
+	<select id="selectRecentNotice" resultType="NoticeVo">
+		SELECT *
+		FROM NOTICE
+		ORDER BY NOTICE_NO DESC
+		FETCH FIRST 4 ROWS ONLY
+	</select>
+	
+</mapper>

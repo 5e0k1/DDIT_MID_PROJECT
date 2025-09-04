@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="main">
+
+	<select id="login" parameterType="UserVo" resultType="UserVo">
+		select *
+		from users where user_id = #{userId} and user_pw = #{userPw}
+	</select>
+
+	<select id="kakaoLogin" parameterType="UserVo"
+		resultType="UserVo">
+		select * from users where user_name = #{userName}
+	</select>
+
+	<select id="idCheck" parameterType="UserVo" resultType="UserVo">
+		select *
+		from users where user_id = #{userId}
+	</select>
+
+	<insert id="insertUser" parameterType="UserVo">
+		insert into users
+		values
+		((select max(user_no) from
+		users)+1,#{userId},#{userPw},sysdate,#{userName},#{userBirdate},#{userPhone},#{userMail},#{userGender},sysdate,0,1)
+	</insert>
+
+
+	<select id="findId" parameterType="UserVo" resultType="UserVo">
+		select *
+		from users where user_name = #{userName} and user_phone = #{userPhone}
+	</select>
+
+	<select id="findPw" parameterType="UserVo" resultType="UserVo">
+		select *
+		from users where user_id = #{userId} and user_mail = #{userMail}
+	</select>
+
+	<update id="updatePw" parameterType="UserVo">
+		update users
+		set user_pw =
+		#{userPw}, USER_PW_CHG_DATE = sysdate
+		where user_id = #{userId}
+	</update>
+
+	<insert id="profileInsert" parameterType="hashMap">
+		insert into user_file
+		values ((select file_no
+		from "FILE"
+		where FILE_SAVE_NAME =
+		#{saveName}),#{userNo})
+	</insert>
+
+
+	<select id="profileCheck" parameterType="int"
+		resultType="String">
+		select FILE_SAVE_NAME from "FILE" where file_no = (select
+		max(file_no) from user_file where user_no = #{userNo})
+	</select>
+
+	<update id="updateMember" parameterType="UserVo">
+		update users
+		set user_pw
+		= #{userPw}, user_mail = #{userMail}, user_phone =
+		#{userPhone},
+		USER_PW_CHG_DATE = sysdate
+		where user_id = #{userId}
+	</update>
+
+	<insert id="insertUserinquiry" parameterType="InquiryVo">
+		insert into
+		INQUIRY(INQUIRY_NO, Q_DATE, Q_TITLE, Q_CONTENT, USER_TYPE, Q_USER,
+		CAT_NO)
+		VALUES ((SELECT MAX(INQUIRY_NO) FROM INQUIRY)+1, SYSDATE,
+		#{qTitle}, #{qContent},
+		'USER', #{qUser}, #{catNo})
+	</insert>
+
+	<select id="inquiryUserList" parameterType="int"
+		resultType="InquiryVo">
+		SELECT *
+		FROM INQUIRY
+		WHERE Q_USER = #{userNo}
+		AND Q_DATE >=
+		SYSDATE - INTERVAL '6' MONTH
+		order by 2 desc
+	</select>
+
+	<select id="userPointList" parameterType="int"
+		resultType="PointVo">
+		select * from point
+		where POINT_STATUS=0 and USER_NO =
+		#{userNo}
+		order by POINT_CHG_DATE desc
+	</select>
+
+	<select id="chargeHistory" parameterType="int" resultType="int">
+		select count(*) from point
+		where POINT_STATUS=0 and USER_NO = #{userNo}
+	</select>
+
+	<select id="useHistory" parameterType="int" resultType="int">
+		select
+		count(*) from point
+		where POINT_STATUS=1 and USER_NO = #{userNo}
+	</select>
+
+	<select id="userPointUse" parameterType="int"
+		resultType="PointVo">
+		select * from point
+		where POINT_STATUS = 1 and USER_NO =
+		#{userNo}
+		order by POINT_CHG_DATE desc
+	</select>
+
+	<select id="regionNo" parameterType="int" resultType="PlanVo">
+		select * 
+		from plan 
+		where user_no = #{userNo}
+		and PLAN_STATUS = 1
+		order by plan_no desc
+	</select>
+
+	<select id="fileSaveName" parameterType="int"
+		resultType="FileVo">
+		SELECT FILE_SAVE_NAME
+		FROM "FILE"
+		WHERE FILE_NO = (SELECT FILE_NO
+		FROM PLACE_FILE
+		WHERE PLACE_NO = #{regionNo})
+	</select>
+	
+	<!-- 예약 상세 가져오기 (결제안된 장바구니) -->
+	<select id="selectCart" resultType="ReserveDetailVo" parameterType="UserVo">
+		SELECT	D.RESERVE_CHKIN, D.ROOM_NO, D.RESERVE_NO,
+				D.RESERVE_QTY, D.RESERVE_PERSON, N.USER_NO, N.RESERVE_DATE
+		FROM RESERVE_NO N, RESERVE_DETAIL D
+		WHERE N.RESERVE_NO = D.RESERVE_NO
+		AND N.USER_NO = #{userNo}
+		AND N.RESERVE_NO NOT IN (SELECT P.RESERVE_NO
+                                FROM RESERVE_NO R, PAYMENT P
+                                WHERE R.RESERVE_NO = P.RESERVE_NO)
+	</select>
+	
+	<!-- 예약 상세 가져오기 (결제완료된 예약) -->
+	<select id="selectReservation" resultType="ReserveDetailVo" parameterType="UserVo">
+		SELECT	D.RESERVE_CHKIN, D.ROOM_NO, D.RESERVE_NO,
+				D.RESERVE_QTY, D.RESERVE_PERSON, N.USER_NO, N.RESERVE_DATE
+		FROM RESERVE_NO N, RESERVE_DETAIL D
+		WHERE N.RESERVE_NO = D.RESERVE_NO
+		AND N.USER_NO = #{userNo}
+		AND N.RESERVE_NO    IN (SELECT P.RESERVE_NO
+                                FROM RESERVE_NO R, PAYMENT P
+                                WHERE R.RESERVE_NO = P.RESERVE_NO)
+	</select>
+	
+	<select id="selectRoomByNo" resultType="RoomVo" parameterType="int">
+		SELECT *
+		FROM ROOM
+		WHERE ROOM_NO = #{roomNo}
+	</select>
+
+	<select id="bannerShowList" resultType="BannerVo" useCache="false">
+		SELECT * FROM BANNER
+		WHERE BANNER_STATUS = 1 ORDER BY BANNER_ORDER
+	</select>
+	
+	<!-- 장바구니(상세)에 담긴 예약 삭제 -->
+	<delete id="deleteCart" parameterType="ReserveDetailVo">
+	DELETE FROM RESERVE_DETAIL
+	WHERE RESERVE_CHKIN = TO_DATE(#{reserveChkin})
+	AND ROOM_NO = #{roomNo}
+	AND RESERVE_NO = #{reserveNo}
+	</delete>
+	
+	<!-- 결제를 위해서 미사용인 쿠폰 불러오기 -->
+	<select id="selectMyCoupon" resultType="UserCouponVo" parameterType="UserVo">
+		SELECT USER_COUPON_ID, COUPON_NO, USER_NO, RECEIVE_DATE
+		FROM USER_COUPON
+		WHERE USER_NO = #{userNo}
+		AND COUPON_USE_STATUS = 0
+	</select>
+	
+	<!-- 쿠폰번호(유저쿠폰vo)로 쿠폰정보 불러오기 -->
+	<select id="selectCouponInfo" resultType="CouponVo" parameterType="UserCouponVo">
+		SELECT *
+		FROM COUPON
+		WHERE COUPON_NO = #{couponNo}
+	</select>
+	
+	
+	<!-- 결제 번호 생성하기/받아오기 -->
+	<select id="selectPaymentMaxNo" resultType="int">
+		SELECT NVL(MAX(PAY_NO),0)+1
+		FROM PAYMENT
+	</select>
+	
+	<!-- 결제완료시 - 예약하기 장바구니내용을 가지고 결제 테이블 추가 -->
+	<insert id="insertPayment" parameterType="PaymentVo">
+		INSERT INTO PAYMENT
+		VALUES(	
+				#{payNo},
+				#{reserveNo},
+				<choose>
+					<when test="userCouponId != 0">
+					#{userCouponId},
+					</when>
+					<otherwise>
+					null,
+					</otherwise>
+				</choose>
+				#{payAmount},
+				#{payDiscount},
+				1 
+			)
+	</insert>
+	
+	<!-- 사용여부 관계없이 내 쿠폰 불러오기 -->
+	<select id="getCouponList" resultType="UserCouponVo" parameterType="UserVo">
+		SELECT *
+		FROM USER_COUPON
+		WHERE USER_NO = #{userNo}
+	</select>
+	
+	<!-- 쿠폰에 이미지경로 가져오기 -->
+	<select id="getCouponImg" resultType="String" parameterType="int">
+		SELECT FILE_SAVE_NAME
+		FROM "FILE"
+		WHERE FILE_NO = (SELECT MAX(FILE_NO)
+	    	            FROM COUPON_FILE
+	                	WHERE COUPON_NO = #{couponNo})
+	</select>
+	
+	<!-- 일정번호로 일정상세리스트 가져오기 -->
+	<select id="getPlanDetailList" resultType="PlanDetailVo" parameterType="int">
+		SELECT *
+		FROM PLAN_DETAIL
+		WHERE PLAN_NO = #{planNo}
+	</select>
+	
+	<!-- 일정의 여행지 지역명 가져오기 -->
+	<select id="getRegionName" resultType="String" parameterType="int">
+		SELECT	REGION_NAME
+		FROM REGION
+		WHERE REGION_NO = #{regionNo}
+	</select>
+	
+	<!-- 일정이름 변경하기 -->
+	<update id="updatePlanName" parameterType="PlanVo">
+		UPDATE PLAN
+		SET PLAN_NAME = #{planName}
+		WHERE PLAN_NO = #{planNo}
+	</update>
+	
+	<!-- 일정삭제 (상태코드 변경)-->
+	<update id="deletePlan" parameterType="int">
+		UPDATE PLAN
+		SET PLAN_STATUS = 0
+		WHERE PLAN_NO = #{planNo}
+	</update>
+
+	<!-- 일정리뷰번호생성 -->
+	<select id="selectPlanReviewMaxNo" resultType="int">
+		SELECT NVL(MAX(REVIEW_NO),0)+1
+		FROM PLAN_REVIEW
+	</select>
+	
+	<!-- 일정 리뷰 생성 -->
+	<insert id="insertPlanReview" parameterType="PlanReviewVo">
+		INSERT INTO PLAN_REVIEW
+		VALUES(#{reviewNo},#{planNo}, #{reviewTitle},
+		        #{reviewContent}, SYSDATE, 0, #{reviewScore}, 1)
+	</insert>
+	
+	<!-- 일정 리뷰 파일 삽입 -->
+	<insert id="insertPlanReviewFile" parameterType="hashMap">
+		INSERT INTO PLAN_REVIEW_FILE
+		VALUES(#{fileNo}, #{reviewNo})
+	</insert>
+	
+	<!-- 내가 작성한 후기 -->
+	<select id="selectMyPlanReview" resultType="PlanReviewVo" parameterType="int">
+		SELECT *
+		FROM PLAN_REVIEW
+		WHERE PLAN_NO IN (SELECT PLAN_NO
+                  		FROM PLAN
+                  		WHERE USER_NO = #{userNo})
+	</select>
+	
+	<!-- 작성한 후기에 사진들(경로) 챙겨오기 -->
+	<select id="selectReviewImgs" resultType="FileVo" parameterType="int">
+		SELECT P.*
+		FROM PLAN_REVIEW_FILE R, "FILE" P
+		WHERE R.FILE_NO = P.FILE_NO
+		AND REVIEW_NO = #{reviewNo}
+	</select>
+	
+	<!-- 작성한 후기의 플랜 정보 챙겨오기 -->
+	<select id="selectPlanByPlanNo" resultType="PlanVo" parameterType="int">
+		SELECT *
+		FROM PLAN
+		WHERE PLAN_NO = #{planNo}
+	</select>
+	
+</mapper>

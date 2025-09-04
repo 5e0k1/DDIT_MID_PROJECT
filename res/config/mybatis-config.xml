@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE configuration
+  PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-config.dtd">
+<configuration>
+	<properties resource="db.properties" />
+	
+	<settings>
+		<setting name="mapUnderscoreToCamelCase" value="true"/>
+	</settings>
+
+
+	<!-- POOLED : MyBatis 자체 DB 커넥션을 사용한다. 미리 DB 커넥션 객체를 생성해 두고 요청하면 즉시 반환한다. 
+		데이터베이스 연결을 초기화하고 사용자를 인증하는 과정이 없기 때문에 속도가 빠르다. -->
+
+	<!-- Vo 생성시 체크 -->
+	<typeAliases>
+		<typeAlias type="kr.or.ddit.planit.vo.BannerVo"
+			alias="BannerVo" />
+		<typeAlias type="kr.or.ddit.planit.vo.CategoryVo"
+			alias="CategoryVo" />
+		<typeAlias type="kr.or.ddit.planit.vo.ChargeVo"
+			alias="ChargeVo" />
+		<typeAlias type="kr.or.ddit.planit.vo.CommentVo"
+			alias="CommentVo" />
+		<typeAlias type="kr.or.ddit.planit.vo.CompanyVo"
+			alias="CompanyVo" />
+		<typeAlias type="kr.or.ddit.planit.vo.CouponVo"
+			alias="CouponVo" />
+		<typeAlias type="kr.or.ddit.planit.vo.FileVo" alias="FileVo" />
+		<typeAlias type="kr.or.ddit.planit.vo.HotelReviewVo"
+			alias="HotelReviewVo" />
+		<typeAlias type="kr.or.ddit.planit.vo.HotelVo"
+			alias="HotelVo" />
+		<typeAlias type="kr.or.ddit.planit.vo.InquiryVo"
+			alias="InquiryVo" />
+		<typeAlias type="kr.or.ddit.planit.vo.NoticeVo"
+			alias="NoticeVo" />
+		<typeAlias type="kr.or.ddit.planit.vo.PaymentVo"
+			alias="PaymentVo" />
+		<typeAlias type="kr.or.ddit.planit.vo.PlaceVo"
+			alias="PlaceVo" />
+		<typeAlias type="kr.or.ddit.planit.vo.PlanDetailVo"
+			alias="PlanDetailVo" />
+		<typeAlias type="kr.or.ddit.planit.vo.PlanReviewVo"
+			alias="PlanReviewVo" />
+		<typeAlias type="kr.or.ddit.planit.vo.PlanVo" alias="PlanVo" />
+		<typeAlias type="kr.or.ddit.planit.vo.PointVo"
+			alias="PointVo" />
+		<typeAlias type="kr.or.ddit.planit.vo.RegionVo"
+			alias="RegionVo" />
+		<typeAlias type="kr.or.ddit.planit.vo.ReserveDetailVo"
+			alias="ReserveDetailVo" />
+		<typeAlias type="kr.or.ddit.planit.vo.ReserveNoVo"
+			alias="ReserveNoVo" />
+		<typeAlias type="kr.or.ddit.planit.vo.ReviewLikeVo"
+			alias="ReviewLikeVo" />
+		<typeAlias type="kr.or.ddit.planit.vo.RoomVo" alias="RoomVo" />
+		<typeAlias type="kr.or.ddit.planit.vo.SalesVo"
+			alias="SalesVo" />
+		<typeAlias type="kr.or.ddit.planit.vo.UserCouponVo"
+			alias="UserCouponVo" />
+		<typeAlias type="kr.or.ddit.planit.vo.UserVo" alias="UserVo" />
+	</typeAliases>
+
+	<environments default="dev">
+		<environment id="dev">
+			<transactionManager type="JDBC" />
+			<dataSource type="POOLED">
+				<property name="driver" value="${driver}"/>
+				<property name="url" value="${url}"/>
+				<property name="username" value="${user}"/>
+				<property name="password" value="${pass}"/>
+				<!-- 활성화된 최대 커넥션 수 -->
+<!-- 				<property name="poolMaximumActiveConnections" value="1" /> -->
+				<!-- 유휴상태에서의 최대 커넥션 수 -->
+<!-- 				<property name="poolMaximumIdleConnections" value="1" /> -->
+			</dataSource>
+		</environment>
+	</environments>
+<!-- mappers xml 설정 -->
+
+	<mappers>
+		<mapper resource="mapper/noticeMapper.xml" />
+		<mapper resource="mapper/place.xml"/>
+		<mapper resource="mapper/main.xml"/>
+		<mapper resource="mapper/hotel.xml"/>
+		<mapper resource="mapper/file.xml"/>
+<!-- 		Inquiry -> InquiryMapper 수정 -->
+		<mapper resource="mapper/InquiryMapper.xml"/>
+		<mapper resource="mapper/admin.xml"/>
+		<mapper resource="mapper/review.xml"/>
+	</mappers>
+
+</configuration>
+

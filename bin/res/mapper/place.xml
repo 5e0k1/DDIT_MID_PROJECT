@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="place">
+
+<!-- 해당 쿼리를 동적쿼리로 사용 할 수 있을까? -->
+
+	<!-- 부모지역의 정보들을 가져옴(특별,광역시 + 도단위) -->
+	<select id="regionList" resultType="RegionVo">
+		SELECT *
+		FROM REGION
+		WHERE REGION_PNO IS NULL
+	</select>
+	
+	<!-- 부모번호에 해당하는 지역들을 가져옴 (여행지) -->
+	<select id="subRegionList" resultType="RegionVo">
+		SELECT *
+		FROM REGION
+		WHERE REGION_PNO = #{regionPno}
+	</select>
+	
+	<!-- 해당 번호의 지역 정보를 가져옴 -->
+	<select id="getRegionInfo" resultType="RegionVo" parameterType="RegionVo">
+		SELECT *
+		FROM REGION
+		WHERE REGION_NO = #{regionNo}
+	</select>
+	
+	<!-- 지역 번호에 해당하는 장소들을 가져옴 -->
+	<!-- 상황에 따라서 카테고리에 해당하는것 가져옴 -->
+	<select id="placeList" resultType="PlaceVo" parameterType="PlaceVo">
+		SELECT PLACE_NO, REGION_NO, PLACE_NAME, PLACE_ADDR1, PLACE_URL, PLACE_TYPE, PLACE_X, PLACE_Y
+		FROM PLACE
+		WHERE PLACE_STATUS = 1
+		AND REGION_NO = #{regionNo}
+		AND PLACE_TYPE IS NOT NULL
+	<choose>
+		<when test="placeType != null and placeType != 5">
+			AND PLACE_TYPE = #{placeType}
+		</when>
+		<when test="placeType != null and placeType == 5">
+			AND PLACE_TYPE != 4
+		</when>
+	</choose>
+	</select>
+	
+	<select id="getRegionXY" resultType="PlaceVo" parameterType="PlaceVo">
+		SELECT *
+		FROM PLACE
+		WHERE PLACE_NO = #{placeNo}
+	</select>
+	
+	<select id="getPlaceInfo" resultType="PlaceVo">
+		SELECT *
+		FROM PLACE
+		WHERE PLACE_NO = #{placeNo}
+	</select>
+	
+	<select id="getPlanNo" resultType="int">
+		SELECT NVL(MAX(PLAN_NO), 10000)+1
+		FROM PLAN
+	</select>
+	
+	<insert id="insertPlan" parameterType="PlanVo">
+		INSERT INTO PLAN (PLAN_NO, REGION_NO, USER_NO, PLAN_DATE, PLAN_CHANGE_DATE, PLAN_STATUS, VEHICLE)
+		VALUES(#{planNo}, #{regionNo}, #{userNo}, #{planDate}, #{planChangeDate}, 1, #{vehicle})
+	</insert>
+	
+	<insert id="insertPlanDetail" parameterType="PlanDetailVo">
+		INSERT INTO PLAN_DETAIL (DETAIL_NO, PLAN_NO, PLACE_NO, DETAIL_START, DETAIL_END)
+		VALUES(#{detailNo}, #{planNo}, #{placeNo}, #{detailStart}, #{detailEnd})
+	</insert>
+	
+	<select id="getImgPath" parameterType="int" resultType="FileVo">
+		SELECT NVL((
+		    SELECT F.FILE_SAVE_NAME
+		    FROM PLACE_FILE PF
+		    LEFT JOIN "FILE" F ON PF.FILE_NO = F.FILE_NO
+		    WHERE PF.PLACE_NO = #{placeNo}
+		    FETCH FIRST 1 ROWS ONLY
+		), 'none') AS FILE_SAVE_NAME
+		FROM DUAL
+	</select>
+	
+	<select id="getPlanInfo" parameterType="int" resultType="PlanVo">
+		SELECT *
+		FROM PLAN
+		WHERE PLAN_NO = #{planNo}
+	</select>
+	
+	<select id="getPlanDetailInfo" parameterType="int" resultType="PlanDetailVo">
+		SELECT *
+		FROM PLAN_DETAIL
+		WHERE PLAN_NO = #{planNo}
+		ORDER BY DETAIL_NO
+	</select>
+	
+	<select id="getHotelInfo" parameterType="String" resultType="HotelVo">
+		SELECT HOTEL_NO, HOTEL_PHONE, HOTEL_ADDR1, HOTEL_NAME, HOTEL_CONTENT, HOTEL_RATE, HOTEL_NOTICE, HOTEL_RESERVE_NOTICE
+		FROM HOTEL
+		WHERE PLACE_NO = #{placeNo}
+	</select>
+	
+	<select id="getRoomsInfo" parameterType="int" resultType="RoomVo">
+		SELECT *
+		FROM ROOM
+		WHERE HOTEL_NO = #{hotelNo}
+	</select>
+	
+	<select id= "getHotelReview" parameterType="int" resultType="HotelReviewVo">
+		SELECT HR.REVIEW_NO, HR.REVIEW_CONTENT, HR.REVIEW_RATE, HR.REVIEW_DATE, HR.REVIEW_STATUS, HR.PAYMENT_NO, HR.ROOM_NO, U.USER_ID
+		FROM HOTEL_REVIEW HR, RESERVE_DETAIL RD, RESERVE_NO RN, USERS U 
+		WHERE HR.ROOM_NO = RD.ROOM_NO
+		AND RD.RESERVE_NO = RN.RESERVE_NO
+		AND RN.USER_NO = U.USER_NO
+		AND HR.ROOM_NO = #{roomNo}
+	</select>
+	
+	<select id="getReserveNo" parameterType="int" resultType="int">
+		SELECT MAX(RESERVE_NO)
+		FROM RESERVE_NO
+		WHERE USER_NO = #{userNo}
+	</select>
+	
+	<insert id="insertReservation" parameterType="ReserveDetailVo">
+		INSERT INTO RESERVE_DETAIL
+		VALUES(#{reserveChkin}, #{roomNo}, #{reserveNo}, #{reserveQty}, #{reservePerson})
+	</insert>
+	
+	<update id="insertPlanName" parameterType="PlanVo">
+		UPDATE PLAN
+		SET PLAN_NAME = #{planName}
+		WHERE PLAN_NO = #{planNo}
+	</update>
+</mapper>

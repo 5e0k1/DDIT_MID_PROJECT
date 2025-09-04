@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="review">
+	<select id="selectAllReview" resultType="PlanReviewVo">
+		SELECT *
+		FROM PLAN_REVIEW
+		WHERE REVIEW_STATUS = 1
+		ORDER BY REVIEW_NO DESC
+	</select>
+	
+	<select id="selectWriterImg" resultType="String" parameterType="int">
+		SELECT FILE_SAVE_NAME
+		FROM "FILE"
+		WHERE FILE_NO = (SELECT MAX(FILE_NO) AS FILE_NO
+		                FROM USER_FILE
+		                WHERE USER_NO = (SELECT USER_NO
+		                                FROM PLAN
+		                                WHERE PLAN_NO = (SELECT PLAN_NO
+		                                                FROM PLAN_REVIEW
+		                                                WHERE REVIEW_NO = #{reviewNo})))
+	</select>
+	
+	<select id="selectWriterName" resultType="String" parameterType="int">
+		SELECT USER_NAME
+		FROM USERS
+		WHERE USER_NO = (SELECT USER_NO
+		                FROM PLAN
+		                WHERE PLAN_NO = #{planNo})
+	</select>
+	
+	<select id="selectComments" resultType="CommentVo" parameterType="int">
+		SELECT *
+		FROM COMMENTS
+		WHERE REVIEW_NO = #{reviewNo}
+		AND COMMENT_STATUS = 1
+		ORDER BY COMMENT_NO
+	</select>
+	
+	<select id="selectCommentsUser" resultType="String" parameterType="int">
+		SELECT USER_NAME
+		FROM USERS
+		WHERE USER_NO = #{userNo}
+	</select>
+	
+	<select id="checkLike" resultType="int" parameterType="Map">
+		SELECT COUNT(*) 
+		FROM REVIEW_LIKE 
+		WHERE USER_NO = #{userNo}
+		AND REVIEW_NO = #{reviewNo}
+	</select>
+	
+	<insert id="insertReviewLike" parameterType="Map">
+		INSERT INTO REVIEW_LIKE (USER_NO, REVIEW_NO)
+		VALUES (#{userNo}, #{reviewNo})
+	</insert>
+	
+	<delete id="deleteReviewLike" parameterType="Map">
+		DELETE FROM REVIEW_LIKE
+		WHERE USER_NO = #{userNo} AND REVIEW_NO = #{reviewNo}
+	</delete>
+	
+	<select id="selectLikeCount" resultType="int" parameterType="int">
+		SELECT COUNT(*)
+		FROM REVIEW_LIKE
+		WHERE REVIEW_NO = #{reviewNo}
+	</select>
+	
+	<insert id="insertComments" parameterType="CommentVo">
+		INSERT INTO COMMENTS
+		VALUES (#{commentNo}, #{reviewNo}, #{userNo}, SYSDATE, #{commentContent}, 1)
+	</insert>
+	
+	<update id="updateComment" parameterType="CommentVo">
+	   UPDATE COMMENTS
+	   SET COMMENT_CONTENT = #{commentContent}
+	   WHERE COMMENT_NO = #{commentNo}
+	</update>
+	
+	<update id="deleteComment" parameterType="int">
+		UPDATE COMMENTS
+		SET COMMENT_STATUS = 0
+		WHERE COMMENT_NO = #{commentNo}
+	</update>
+	
+	<select id="selectCommentNo" resultType="int">
+		SELECT NVL(MAX(COMMENT_NO), 0)+1 AS COMMENT_NO
+		FROM COMMENTS
+	</select>
+</mapper>

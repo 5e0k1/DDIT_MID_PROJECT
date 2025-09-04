@@ -1,0 +1,347 @@
+@charset "UTF-8";
+body {
+  background-color: #F3F6FB;
+  font-family: 'Noto Sans KR', sans-serif;
+}
+
+#content {
+	width : 70%;
+}
+
+.main-container {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  max-width: 1400px;
+  box-sizing: border-box;
+}
+
+.panel {
+  flex: 1;
+  background-color: #fff;
+  border-radius: 16px;
+  box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel h2 {
+  font-size: 22px;
+  color: #153D8A;
+  margin-bottom: 16px;
+  font-weight: bold;
+}
+
+.scroll-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* 카드 */
+.card {
+  display: flex;
+  flex-direction: row;  /* 가로 배치 */
+  align-items: flex-start;
+  gap: 20px;
+  background-color: #F9FAFC;
+  border: 1px solid #DDE3EB;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  transition: background-color 0.2s ease;
+  position: relative;
+  cursor: pointer;
+}
+
+.card:hover {
+  background-color: #f0f7ff;
+  border: 1px solid #153D8A;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+}
+
+.card-img {
+  width: 160px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.card-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1;
+}
+
+.card-title {
+  font-weight: bold;
+  font-size: 18px;
+  color: #153D8A;
+  margin-bottom: 4px;
+}
+
+.card-date,
+.card-room,
+.card-price {
+  font-size: 15px;
+  color: #555;
+  margin-bottom: 2px;
+}
+
+/* 하단 합계 및 결제 버튼 */
+.total-fixed {
+  border-top: 1px solid #E0E6EF;
+  margin-top: 20px;
+  padding-top: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: bold;
+  font-size: 16px;
+  color: #333;
+}
+
+.btn {
+  background-color: #E6ECF5;
+  color: #153D8A;
+  border: none;
+  padding: 8px 14px;
+  font-size: 14px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background-color: #d4deee;
+}
+
+.card .btn {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  background-color: #E6ECF5;
+  color: #153D8A;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+/* 구분선 */
+.divider {
+  width: 1px;
+  background-color: #D0D8E5;
+}
+
+/* 장바구니 합계 */
+.total-fixed {
+  margin-top: auto;
+  border-top: 1px solid #E0E6EF;
+  padding-top: 16px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 16px;
+  font-weight: 500;
+  color: #333;
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background-color: rgba(0,0,0,0.4);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: white;
+  width: 800px;
+  max-height: 90%;
+  overflow-y: auto;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  position: relative;
+}
+
+.modal-close {
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  font-size: 24px;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.photo-preview {
+  width: 100%;
+  height: 350px;
+  background: #f7f7f7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+#imageContainer {
+	width: 100%;
+	height: 350px;
+}
+
+.preview-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#prevBtn, #nextBtn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0,0,0,0.5);
+  color: white;
+  border: none;
+  font-size: 20px;
+  width: 36px;
+  height: 36px;
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+#prevBtn { left: 10px; }
+#nextBtn { right: 10px; }
+
+.photo-counter {
+  text-align: center;
+  margin-top: 10px;
+  font-size: 14px;
+  color: #555;
+}
+
+.modal-info {
+  margin-top: 20px;
+  font-size: 15px;
+  color: #444;
+  line-height: 1.7;
+}
+
+.modal-info h2 {
+  font-size: 28px;
+  color: #153D8A;
+  margin-bottom: 30px;
+  font-weight: bold;
+}
+
+.modal-info p strong {
+  color: #222;
+}
+
+.modal-info p {
+  margin-top: 0;
+  margin-bottom: 5px;
+}
+
+.modal-info a {
+  color: #007BFF;
+  text-decoration: underline;
+}
+
+.modal-info hr {
+  margin: 16px 0;
+  border: none;
+  border-top: 1px solid #ccc;
+}
+
+.modal-info h4 {
+	margin-bottom: 20px;
+}
+
+#paymentModal .modal-content {
+  width: 900px;
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  border-radius: 16px;
+}
+
+.payment-section label,
+.payment-section p {
+  font-size: 15px;
+  color: #444;
+}
+
+.payment-section {
+  border-top: 1px solid #ccc;
+  padding-top: 20px;
+}
+
+.payment-section select {
+  width: 100%;
+  padding: 8px;
+  border-radius: 6px;
+  margin-top: 6px;
+  margin-bottom : 15px;
+  border: 1px solid #ccc;
+}
+
+.modal-buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.modal-buttons button {
+  padding: 10px 16px;
+  font-size: 15px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+}
+
+#paymentModal .card-info {
+  display: flex;
+  gap: 20px 40px;
+  font-size: 15px;
+  color: #444;
+}
+
+#paymentModal .card-info h4 {
+  font-size: 22px;
+  margin-bottom: 10px;
+  color: #153D8A;
+  border-bottom: 1px solid #ccc;
+  padding-bottom: 5px;
+}
+
+#paymentModal .card-info p {
+  margin: 2px 0;
+  line-height: 1.6;
+}
+
+#paymentModal .card-info p strong {
+  color: #222;
+}
+
+#paymentModal .summary-box {
+  padding: 10px 0;
+  border-bottom: 1px solid #eee;
+  border-top: 1px solid #eee;
+}
+
+#confirmPayment {
+  background-color: #153D8A;
+  color: white;
+}
+
+#cancelPayment {
+  background-color: #ddd;
+  color: #333;
+}

@@ -1,0 +1,80 @@
+@charset "UTF-8";
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Arial', sans-serif;
+    background-color: #e5e5e5;
+}
+
+.container {
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.box {
+    background-color: white;
+    padding: 40px;
+    border-radius: 8px;
+    text-align: center;
+    width: 400px;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+}
+.logo {
+	margin-right: 350px;
+}
+
+.logo img {
+	width: 60px;
+}
+
+h2 {
+    margin: 10px 0;
+}
+
+.info {
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+.highlight {
+    color: #3463ff;
+    font-weight: bold;
+}
+
+.result-box {
+    background-color: #f0f0f0;
+    padding: 20px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+.userid {
+    font-weight: bold;
+    color: #888;
+    margin: 5px 0;
+}
+
+.message {
+    font-size: 13px;
+    color: #333;
+    margin-bottom: 20px;
+}
+
+.login-btn {
+    background-color: #e0e0e0;
+    border: none;
+    padding: 10px 30px;
+    font-size: 14px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.login-btn:hover {
+    background-color: #d5d5d5;
+    transform: scale(1.02);
+}

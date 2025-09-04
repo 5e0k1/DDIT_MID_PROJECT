@@ -1,0 +1,163 @@
+.main-content {
+  padding: 40px;
+  max-width: 1200px;
+  /*margin-left: 250px;*/ /* 사이드바 만큼 띄우기 */
+  box-sizing: border-box;
+}
+
+.section-title {
+  font-size: 28px;
+  font-weight: bold;
+  margin-bottom: 40px;
+  color: #6b4c3b;
+}
+
+.inquiry-form-container {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 0 12px rgba(0,0,0,0.1);
+  padding: 40px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.inquiry-form-table {
+  width: 100%;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.table-row {
+  display: flex;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #ccc;
+}
+
+.table-header {
+  width: 15%;
+  background-color: #f5f5f5;
+  padding: 14px;
+  font-weight: bold;
+  text-align: center;
+  border-right: 1px solid #ccc;
+}
+
+.table-cell {
+  flex: 1;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+}
+
+.table-cell input,
+.table-cell select,
+.table-cell textarea {
+  width: 100%;
+  padding: 10px;
+  box-sizing: border-box;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+.table-cell textarea {
+  height: 400px;
+  resize: none;
+}
+
+.button-group {
+  margin-top: 30px;
+  text-align: right;
+}
+
+.gray-btn, .brown-btn {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  margin-left: 12px;
+}
+
+.gray-btn {
+  background-color: #999;
+  color: white;
+}
+
+.brown-btn {
+  background-color: #6b4c3b;
+  color: white;
+}
+/* 문의하기 페이지 전체 컨테이너 */
+.inquiry-container {
+  width: 100%;
+  padding: 20px 40px;
+  box-sizing: border-box;
+}
+
+/* 폼 박스 */
+.inquiry-form-box {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px;
+  background: #fff;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  border-radius: 10px;
+}
+
+/* 제목 입력 */
+.inquiry-form-box input[type="text"] {
+  width: 100%;
+  padding: 12px;
+  font-size: 18px;
+  margin-bottom: 20px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+/* 문의 유형 select */
+.inquiry-form-box select {
+  width: 100%;
+  padding: 12px;
+  font-size: 18px;
+  margin-bottom: 20px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+/* 내용 입력 textarea */
+.inquiry-form-box textarea {
+  width: 100%;
+  height: 300px;
+  padding: 12px;
+  font-size: 18px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  resize: vertical;
+  margin-bottom: 20px;
+}
+
+/* 버튼들 */
+.inquiry-form-box .button-wrapper {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.inquiry-form-box button {
+  padding: 10px 20px;
+  font-size: 18px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.inquiry-form-box button.submit {
+  background-color: #8c5c3e;
+  color: white;
+}
+
+.inquiry-form-box button.back {
+  background-color: #aaa;
+  color: white;
+}

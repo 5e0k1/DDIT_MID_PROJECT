@@ -1,0 +1,152 @@
+@charset "UTF-8";
+
+body {
+  background-color: #F3F6FB;
+  font-family: 'Noto Sans KR', sans-serif;
+}
+
+.review-container {
+  background-color: #FFFFFF;
+  padding: 40px 50px;
+  border-radius: 14px;
+  max-width: 800px;
+  margin: 40px auto;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.07);
+}
+
+.review-container h2 {
+  font-size: 24px;
+  font-weight: bold;
+  color: #153D8A;
+  margin-bottom: 30px;
+}
+
+.review-container label {
+  margin-top: 20px;
+  font-weight: 600;
+  font-size: 15px;
+  color: #222;
+}
+
+.review-container input[type="text"],
+.review-container select,
+.review-container textarea,
+.review-container input[type="file"] {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid #CBD5E1;
+  border-radius: 8px;
+  font-size: 15px;
+  background-color: #FBFCFD;
+  transition: border-color 0.2s ease;
+}
+
+.review-container input:focus,
+.review-container textarea:focus,
+.review-container select:focus {
+  border-color: #3A86FF;
+  outline: none;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 150px;
+}
+
+.image-preview {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.image-preview img {
+  width: 140px;
+  height: 140px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #DDD;
+}
+
+.submit-btn {
+  margin-top: 40px;
+  background-color: #153D8A;
+  color: #FFFFFF;
+  border: none;
+  padding: 12px 24px;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.submit-btn:hover {
+  background-color: #102f6a;
+}
+
+/* 요약 카드 */
+.plan-summary-card {
+  display: flex;
+  align-items: center;
+  border: 1px solid #DDE3EC;
+  padding: 16px;
+  border-radius: 12px;
+  margin-top: 15px;
+  background-color: #F7FAFE;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.04);
+}
+
+.plan-summary-card img {
+  width: 120px;
+  height: 90px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-right: 20px;
+}
+
+.plan-info h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  color: #153D8A;
+}
+
+.plan-info p {
+  margin: 0;
+  color: #444;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* 별점 */
+.rating {
+  direction: rtl;
+  unicode-bidi: bidi-override;
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.rating input[type="radio"] {
+  display: none;
+}
+
+.rating label {
+  width: 24px;
+  height: 24px;
+  background: url('https://upload.wikimedia.org/wikipedia/commons/1/18/Five-pointed_star.svg') no-repeat center;
+  background-size: contain;
+  cursor: pointer;
+  opacity: 0.3;
+  transition: opacity 0.2s;
+}
+
+.rating input[type="radio"]:checked ~ label {
+  opacity: 1;
+}
+
+.rating label:hover,
+.rating label:hover ~ label {
+  opacity: 0.6;
+}
+/* 일정카드 ~ 추가분 마지막*/

@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- namespace는 DAO 구현 클래스(NoticeDAOImpl)에서 SQL을 호출할 때 사용할 식별자입니다. -->
+<!-- DAO에서 "notice.select..." 형태로 호출할 예정이라면 "notice"로 지정하는 것이 일반적입니다. -->
+<mapper namespace="notice">
+
+
+	<!-- 최대 번호 구하기(공지사항 등록 용도) -->
+	<select id="selectMaxNum" resultType="int">
+		SELECT NVL(MAX(NoTICE_NO),0)+1 FROM NOTICE
+	</select>
+
+
+	<!-- 공지사항 전체 목록 조회 (게시 상태=1 인 것만, 최신글 순서) -->
+	<!-- resultType에 mybatis-config.xml에서 설정한 alias "NoticeVo" 사용 -->
+	<select id="selectAllNotices" resultType="NoticeVo">
+		SELECT
+		NOTICE_NO,
+		NOTICE_TITLE,
+		NOTICE_CONTENT,
+		NOTICE_CNT,
+		NOTICE_REG_DATE,
+		NOTICE_CHANGE_DATE,
+		NOTICE_STATUS
+		FROM
+		NOTICE
+		WHERE
+		NOTICE_STATUS = 1
+		ORDER BY
+		NOTICE_NO DESC
+	</select>
+
+	<!-- 공지사항 상세 조회 -->
+	<select id="selectNoticeByNo" parameterType="int"
+		resultType="NoticeVo">
+		SELECT
+		NOTICE_NO,
+		NOTICE_TITLE,
+		NOTICE_CONTENT,
+		NOTICE_CNT,
+		NOTICE_REG_DATE,
+		NOTICE_CHANGE_DATE,
+		NOTICE_STATUS
+		FROM
+		NOTICE
+		WHERE
+		NOTICE_NO = #{noticeNo} <!-- 파라미터 이름과 일치 -->
+	</select>
+
+	<!-- 공지사항 조회수 증가 -->
+	<update id="incrementNoticeCount" parameterType="int">
+		UPDATE NOTICE
+		SET
+		NOTICE_CNT = NOTICE_CNT + 1
+		WHERE
+		NOTICE_NO = #{noticeNo}
+	</update>
+
+	<!-- 공지사항 등록 -->
+	<!-- parameterType에 alias "NoticeVo" 사용 -->
+	<insert id="insertNotice" parameterType="NoticeVo">
+		INSERT INTO NOTICE (
+		NOTICE_NO,
+		NOTICE_TITLE,
+		NOTICE_CONTENT,
+		NOTICE_CNT,          <!-- 초기 조회수 -->
+		NOTICE_REG_DATE,     <!-- 등록일 (DB 현재 시간) -->
+		NOTICE_CHANGE_DATE,  <!-- 수정일 (등록시에는 등록일과 동일) -->
+		NOTICE_STATUS        <!-- 게시 상태 (기본값 1) -->
+		) VALUES (
+		#{noticeNo},
+		#{noticeTitle},
+		#{noticeContent},
+		0,
+		SYSDATE,
+		SYSDATE,
+		1
+		)
+	</insert>
+
+	<!-- 공지사항 수정 -->
+	<update id="updateNotice" parameterType="NoticeVo">
+		UPDATE NOTICE
+		SET
+		NOTICE_TITLE = #{noticeTitle},
+		NOTICE_CONTENT = #{noticeContent},
+		NOTICE_CHANGE_DATE = SYSDATE
+		WHERE
+		NOTICE_NO = #{noticeNo}
+	</update>
+
+
+	<!-- 공지사항 삭제 -->
+	<delete id="deleteNotice" parameterType="int">
+		DELETE FROM NOTICE
+		WHERE NOTICE_NO = #{noticeNo}
+	</delete>
+
+	<!-- 공지사항 상태를 '미게시(0)'로 변경 (논리적 삭제) -->
+	<update id="updateNoticeStatusToDelete" parameterType="int">
+		UPDATE NOTICE
+		SET
+		NOTICE_STATUS = 0,
+		NOTICE_CHANGE_DATE = SYSDATE <!-- 상태 변경일도 수정일로 간주하여 갱신 -->
+		WHERE
+		NOTICE_NO = #{noticeNo}
+	</update>
+
+	<!-- 실제 데이터 삭제 (필요하다면, 하지만 보통 상태 변경을 사용) <delete id="deleteNotice" parameterType="int"> 
+		DELETE FROM NOTICE WHERE NOTICE_NO = #{noticeNo} </delete> -->
+
+</mapper>

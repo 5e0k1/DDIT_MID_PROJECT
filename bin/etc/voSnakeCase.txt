@@ -1,0 +1,7 @@
+SELECT 
+      'private '||
+      DECODE( DATA_TYPE , 'NUMBER', 'int ', 'String ' )||
+      LOWER(COLUMN_NAME)||';'
+ FROM COLS
+WHERE TABLE_NAME = 'BOARD'
+ORDER BY COLUMN_ID;

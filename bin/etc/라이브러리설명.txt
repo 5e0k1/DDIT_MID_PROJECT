@@ -1,0 +1,20 @@
+파일 I/O
+commons-fileupload-1.5
+commons-io-2.16.0
+
+C태그
+jakarta.servlet.jsp.jstl-3.0.1
+jakarta.servlet.jsp.jstl-api-3.0.2
+
+c태그 연결
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+
+크롤링
+jsoup
+
+json데이터 변환
+gson
+
+자바에서 메일 보내기
+javax.activation
+javax.mail
